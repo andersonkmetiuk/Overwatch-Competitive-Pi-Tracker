@@ -15,7 +15,7 @@ Track your competitive progress using the Overwatch Competitive Tracker and host
 
 ## Initial server configuration
 
-Run the script inside the folder `server-setup` called `setup-ocpit.sh` to pre configure your Orange Pi Zero 3 Ubuntu 22 server.
+Run the script inside the folder `server-setup` called `setup-owcpit.sh` to pre configure your Orange Pi Zero 3 Ubuntu 22 server.
 
 The script is designed for your Orange Pi Zero 3 running Ubuntu 22.04.5 LTS (ARM64). It installs:
 - Essential Linux utilities and development tools.
