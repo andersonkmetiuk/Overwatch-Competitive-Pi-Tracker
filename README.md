@@ -1,40 +1,113 @@
-# Overwatch Competitive Pi Tracker - OWCPiT
+# Overwatch Competitive Pi Tracker (OWCPiT)
 
-![OWCPiT Logo](/assets/images/OWCPIT-logo.png)
+![OWCPiT logo](assets/images/OWCPIT-logo.png)
 
-Track your competitive progress using the Overwatch Competitive Tracker and host the database in your Orange Pi Zero 3
+OWCPiT is a self-hosted web application for recording Overwatch competitive matches, tracking rank progression, and exploring personal performance over time. It is designed for low-resource hardware while remaining portable to other ARM64 and AMD64 systems.
 
-## Hardware
+> **Project status:** Early development. The repository currently contains the initial frontend, backend health endpoint, shared TypeScript package, and development tooling. Match tracking, rank history, catalogs, persistent database storage, and production deployment are planned, not implemented yet.
 
-### Orange Pi Zero 3
-- OS: Ubuntu 22.04.5 LTS (Jammy Jellyfish)
-- Architecture: ARM64 (aarch64)
-- Kernel: 6.1.31-sun50iw9
-- Processor: Allwinner H618 64bit
-- RAM: 4GB LPDDR4
+## Planned features
 
-## Initial server configuration
+- Manually record competitive matches and browse match history.
+- Track rank snapshots and progression.
+- Explore win rates and statistics by season, mode, role, hero, map, and time.
+- Keep shared game reference catalogs separate from personal match and rank data.
+- Export personal data as CSV or JSON.
+- Back up and restore the local database.
 
-Run the script inside the folder `server-setup` called `setup-owcpit.sh` to pre configure your Orange Pi Zero 3 Ubuntu 22 server.
+## Technology stack
 
-The script is designed for your Orange Pi Zero 3 running Ubuntu 22.04.5 LTS (ARM64). It installs:
-- Essential Linux utilities and development tools.
-- Docker Engine.
-- Docker Compose.
-- Docker Buildx.
-- SQLite CLI.
-- Tailscale.
-- Automatic startup for Docker and Tailscale.
-- Docker permissions for your current user.
-- It also checks that the system is compatible before proceeding.
+The table distinguishes the current scaffold from the planned application stack. Planned packages will be introduced as the related features are implemented.
 
-After the installation reconnect through SSH. This is important because the script adds your user to the Docker group. You need a new login session for that permission to take effect.
+| Area | Technology and packages | Status |
+| --- | --- | --- |
+| Frontend | Vue 3, TypeScript, Vite | Initial scaffold |
+| Frontend state and navigation | Pinia, Vue Router | Planned |
+| Charts | Apache ECharts, Vue ECharts | Planned |
+| Backend API | Node.js LTS, Express, TypeScript | Initial scaffold |
+| Validation and logging | Zod, Pino | Planned |
+| Database | SQLite, Drizzle ORM, `better-sqlite3` | Planned |
+| Shared code | npm Workspaces, shared TypeScript package | Initial scaffold |
+| Testing and code quality | Vitest, Supertest, ESLint, Prettier | Initial tooling |
+| Containers and deployment | Docker, Docker Compose, Caddy | Planned |
+| Private access and automation | Tailscale, GitHub Actions, GitHub Container Registry (GHCR) | Planned |
 
-### Authenticate Tailscale
+## Architecture and data
+
+OWCPiT is planned as a **modular monolith**, not a collection of microservices. The Vue frontend will communicate with the Express backend through a REST API; browser code will never connect directly to SQLite.
+
+- **Shared reference data:** version-controlled JSON catalogs for heroes, maps, modes, seasons, ranks, and competitive map pools.
+- **Personal data:** match records, rank snapshots, and preferences stored locally in SQLite.
+- **Database access:** SQLite stays on the application host and is accessed only by the backend. It is not exposed as a network service.
+- **Deployment storage:** the production database and backups will live on persistent host storage outside the application containers, so application updates do not erase user data.
+
+## Repository layout
+
+```text
+apps/
+  backend/       Express API
+  frontend/      Vue web application
+packages/
+  shared/        Shared TypeScript types
+database/        Planned catalogs, schemas, migrations, and seeds
+infra/           Planned Docker Compose and Caddy configuration
+server-setup/    Orange Pi host setup script
+assets/images/   Project artwork
 ```
+
+## Development
+
+### Requirements
+
+- Node.js 22 or newer
+- npm
+
+### Start the applications
+
+From the repository root:
+
+```bash
+npm install
+npm run dev
+```
+
+The frontend is available at `http://localhost:5173` and the backend API at `http://localhost:3000`. Vite proxies frontend `/api` requests to the backend. The initial `GET /api/health` endpoint checks API connectivity.
+
+### Common commands
+
+```bash
+npm test
+npm run lint
+npm run format:check
+npm run build
+```
+
+Local environment files, SQLite databases, and backups are excluded by `.gitignore`. Do not commit secrets or personal competitive data.
+
+## Deployment target
+
+The first target host is an Orange Pi Zero 3. The application is intended to remain hardware-independent, with container images targeting both `linux/arm64` and `linux/amd64`.
+
+| Component | Initial target |
+| --- | --- |
+| Device | Orange Pi Zero 3 |
+| Operating system | Ubuntu 22.04.5 LTS |
+| Architecture | ARM64 (`aarch64`) |
+| Processor | Allwinner H618 |
+| Memory | 4 GB LPDDR4 |
+
+The `server-setup/setup-owcpit.sh` script prepares a compatible Orange Pi host. It installs system utilities, Docker Engine and plugins, the SQLite CLI, and Tailscale; it does **not** install the application or its Node.js dependencies. Run it on the target host:
+
+```bash
+bash server-setup/setup-owcpit.sh
+```
+
+Reconnect after setup so Docker group membership takes effect, then authenticate Tailscale:
+
+```bash
 sudo tailscale up
 ```
-Follow the authentication link displayed in the terminal.
+
+Production deployment with Docker Compose and Caddy, persistent database storage, automated backups, and CI/CD is part of the roadmap. Tailscale is intended for private access; do not expose SSH publicly.
 
 
->One important consideration: I deliberately haven't installed Node.js, Vue, Express or other application dependencies globally. We'll install those in their respective Docker containers, keeping your Orange Pi's operating system clean and easier to maintain.

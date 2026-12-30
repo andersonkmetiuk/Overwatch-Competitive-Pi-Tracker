@@ -1,0 +1,37 @@
+{
+  "name": "owcpit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run build --workspace @owcpit/shared && concurrently -k -n backend,frontend \"npm:dev:backend\" \"npm:dev:frontend\"",
+    "dev:backend": "npm run dev --workspace @owcpit/backend",
+    "dev:frontend": "npm run dev --workspace @owcpit/frontend",
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "lint": "eslint .",
+    "format": "prettier --write \"apps/**/*.{ts,vue,json,html}\" \"packages/**/*.ts\" \"*.json\" \"*.js\"",
+    "format:check": "prettier --check \"apps/**/*.{ts,vue,json,html}\" \"packages/**/*.ts\" \"*.json\" \"*.js\""
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.2",
+    "concurrently": "^9.2.1",
+    "eslint": "^9.39.2",
+    "eslint-plugin-vue": "^10.6.0",
+    "globals": "^16.5.0",
+    "prettier": "^3.7.4",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.48.1",
+    "vue-eslint-parser": "^10.2.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  }
+}
