@@ -19,18 +19,18 @@ OWCPiT is a self-hosted web application for recording Overwatch competitive matc
 
 The table distinguishes the current scaffold from the planned application stack. Planned packages will be introduced as the related features are implemented.
 
-| Area | Technology and packages | Status |
-| --- | --- | --- |
-| Frontend | Vue 3, TypeScript, Vite | Initial scaffold |
-| Frontend state and navigation | Pinia, Vue Router | Planned |
-| Charts | Apache ECharts, Vue ECharts | Planned |
-| Backend API | Node.js LTS, Express, TypeScript | Initial scaffold |
-| Validation and logging | Zod, Pino | Planned |
-| Database | SQLite, Drizzle ORM, `better-sqlite3` | Planned |
-| Shared code | npm Workspaces, shared TypeScript package | Initial scaffold |
-| Testing and code quality | Vitest, Supertest, ESLint, Prettier | Initial tooling |
-| Containers and deployment | Docker, Docker Compose, Caddy | Planned |
-| Private access and automation | Tailscale, GitHub Actions, GitHub Container Registry (GHCR) | Planned |
+| Area                          | Technology and packages                                     | Status           |
+| ----------------------------- | ----------------------------------------------------------- | ---------------- |
+| Frontend                      | Vue 3, TypeScript, Vite                                     | Initial scaffold |
+| Frontend state and navigation | Pinia, Vue Router                                           | Planned          |
+| Charts                        | Apache ECharts, Vue ECharts                                 | Planned          |
+| Backend API                   | Node.js LTS, Express, TypeScript                            | Initial scaffold |
+| Validation and logging        | Zod, Pino                                                   | Planned          |
+| Database                      | SQLite, Drizzle ORM, `better-sqlite3`                       | Planned          |
+| Shared code                   | npm Workspaces, shared TypeScript package                   | Initial scaffold |
+| Testing and code quality      | Vitest, Supertest, ESLint, Prettier                         | Initial tooling  |
+| Containers and deployment     | Docker, Docker Compose, Caddy                               | Planned          |
+| Private access and automation | Tailscale, GitHub Actions, GitHub Container Registry (GHCR) | Planned          |
 
 ## Architecture and data
 
@@ -88,13 +88,13 @@ Local environment files, SQLite databases, and backups are excluded by `.gitigno
 
 The first target host is an Orange Pi Zero 3. The application is intended to remain hardware-independent, with container images targeting both `linux/arm64` and `linux/amd64`.
 
-| Component | Initial target |
-| --- | --- |
-| Device | Orange Pi Zero 3 |
+| Component        | Initial target     |
+| ---------------- | ------------------ |
+| Device           | Orange Pi Zero 3   |
 | Operating system | Ubuntu 22.04.5 LTS |
-| Architecture | ARM64 (`aarch64`) |
-| Processor | Allwinner H618 |
-| Memory | 4 GB LPDDR4 |
+| Architecture     | ARM64 (`aarch64`)  |
+| Processor        | Allwinner H618     |
+| Memory           | 4 GB LPDDR4        |
 
 The `server-setup/setup-owcpit.sh` script prepares a compatible Orange Pi host. It installs system utilities, Docker Engine and plugins, the SQLite CLI, and Tailscale; it does **not** install the application or its Node.js dependencies. Run it on the target host:
 
@@ -109,5 +109,3 @@ sudo tailscale up
 ```
 
 Production deployment with Docker Compose and Caddy, persistent database storage, automated backups, and CI/CD is part of the roadmap. Tailscale is intended for private access; do not expose SSH publicly.
-
-
